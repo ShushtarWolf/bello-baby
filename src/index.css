@@ -1376,13 +1376,13 @@ img {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-.site-header.is-scrolled {
-  border-bottom-color: rgba(21, 20, 18, 0.08);
-}
 
-.brand-sep {
+.brand-item {
   display: inline-block;
-  margin-left: 0.18em;
+  direction: rtl;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  margin-left: 0.14em;
 }
 
 
