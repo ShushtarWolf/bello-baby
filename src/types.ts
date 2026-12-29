@@ -12,12 +12,19 @@ export type Product = {
   brand: string
   category: Category
   title: string
+  shortTitle: string
+  colorLabel: string
   subtitle: string
+  material: string
+  fit: string
   sizes: string[]
   colors: string[]
   price: number
   hangable: boolean
   image: string
+  rackImage?: string
+  wearImage?: string
+  wearMatchImage?: string
   original: string
   postUrl: string
 }
@@ -28,12 +35,4 @@ export type CartItem = {
   size: string
   color: string
   qty: number
-}
-
-export type Scene = 'rack' | 'focus' | 'style' | 'confirm'
-
-export type Fit = {
-  width: number
-  top: number
-  left: number
 }
