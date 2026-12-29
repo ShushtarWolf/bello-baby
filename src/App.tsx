@@ -109,8 +109,12 @@ export function App() {
                 <h3 className="pillar-title">برندهای اورجینال کودک</h3>
                 <p className="pillar-body">
                   گزیده‌ای از لباس‌های اورجینال کودک و نوزاد از برندهای{' '}
-                  <bdi dir="ltr" className="ltr-nowrap">U.S. Polo Assn.</bdi>، <bdi dir="ltr" className="ltr-nowrap">H&amp;M</bdi>،{' '}
-                  <bdi dir="ltr" className="ltr-nowrap">Zara</bdi> و <bdi dir="ltr" className="ltr-nowrap">Benetton</bdi>.
+                  <bdi dir="ltr" className="ltr-nowrap">U.S. Polo Assn.</bdi>
+                  <bdi dir="rtl" className="brand-sep">،</bdi>{' '}
+                  <bdi dir="ltr" className="ltr-nowrap">H&amp;M</bdi>
+                  <bdi dir="rtl" className="brand-sep">،</bdi>{' '}
+                  <bdi dir="ltr" className="ltr-nowrap">Zara</bdi>{' و '}
+                  <bdi dir="ltr" className="ltr-nowrap">Benetton</bdi>.
                 </p>
               </div>
               <div className="pillar-row">

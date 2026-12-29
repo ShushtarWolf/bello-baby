@@ -85,7 +85,7 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
         <div className="tryon-header">
           <div className="tryon-eyebrow">پرو زنده</div>
           <h2 className="tryon-headline">
-            پرو زنده، <span>هشت لباس.</span>
+            هشت لباس، <span>روی تن کودک.</span>
           </h2>
           <p className="tryon-sub">
             با اسکرول یا انتخاب هر ردیف، لباس بعدی از رگال روی مدل کودک پرو می‌شود تا تن‌خور واقعی را ببینید.
@@ -112,8 +112,8 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
                 src={outgoingSrc}
                 alt=""
                 aria-hidden="true"
-                width={720}
-                height={960}
+                width={420}
+                height={886}
                 loading="eager"
                 decoding="sync"
               />
@@ -123,8 +123,8 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
               className={`mannequin-img ${outgoingSrc ? 'mannequin-img-in' : ''}`}
               src={currentSrc}
               alt={`پرو ${active.title} روی مدل کودک`}
-              width={720}
-              height={960}
+              width={420}
+              height={886}
               loading="eager"
               decoding="sync"
             />

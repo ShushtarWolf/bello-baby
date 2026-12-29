@@ -76,10 +76,8 @@ img {
   align-items: center;
   justify-content: space-between;
   padding: calc(10px + var(--safe-top)) 16px 10px;
-  background: rgba(235, 231, 224, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(21, 20, 18, 0.06);
+  background: #ebe7e0;
+  border-bottom: 1px solid transparent;
 }
 
 .header-brand {
@@ -476,7 +474,7 @@ img {
   position: relative;
   z-index: 5;
   height: min(56dvh, 470px);
-  aspect-ratio: 720 / 960;
+  aspect-ratio: 420 / 886;
   max-width: 82vw;
   overflow: hidden;
 }
@@ -1359,5 +1357,50 @@ img {
   .bag-drop-item,
   .shopping-bag-svg {
     animation: none !important;
+  }
+}
+
+/* Final polish */
+.site-header,
+.site-header.is-scrolled {
+  background: #ebe7e0;
+  background-color: #ebe7e0;
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.site-header .header-brand,
+.site-header .header-nav,
+.site-header .header-bag {
+  background: #ebe7e0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.site-header.is-scrolled {
+  border-bottom-color: rgba(21, 20, 18, 0.08);
+}
+
+.brand-sep {
+  display: inline-block;
+  margin-left: 0.18em;
+}
+
+
+.tryon-stage {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.tryon-sticky .mannequin-box {
+  position: absolute;
+  inset: 6px 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  aspect-ratio: auto;
+  background: #ebe7e0;
+}
+@media (max-width: 1023.98px) {
+  .rail-stage {
+    --rail-top: max(8px, calc((100% - var(--rail-w) * 1.08) * 0.5));
   }
 }
