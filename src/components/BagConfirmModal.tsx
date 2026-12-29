@@ -136,7 +136,7 @@ export function BagConfirmModal({ items, orderCode, onClose }: Props) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          ارسال سفارش در واتساپ (<bdi dir="ltr">{BRAND.phone}</bdi>)
+          ارسال سفارش در واتساپ (<bdi dir="ltr" className="ltr-nowrap">{BRAND.phone}</bdi>)
         </a>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -146,7 +146,7 @@ export function BagConfirmModal({ items, orderCode, onClose }: Props) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            تلگرام <bdi dir="ltr">{BRAND.telegramHandle}</bdi>
+            تلگرام <bdi dir="ltr" className="ltr-nowrap">{BRAND.telegramHandle}</bdi>
           </a>
           <button type="button" className="pill-btn pill-btn-outline" onClick={handleCopy}>
             {copied ? '✓ کپی شد' : 'کپی متن سفارش'}

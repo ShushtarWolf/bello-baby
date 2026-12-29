@@ -119,7 +119,7 @@ export function DetailModal({
             <div className="eyebrow-index">
               <span dir="ltr">{formatCounter(index + 1, total)}</span>
               {' — '}
-              <bdi dir="ltr">{product.brand}</bdi>
+              <bdi dir="ltr" className="ltr-nowrap">{product.brand}</bdi>
             </div>
             <h2 className="detail-sheet-title">{product.title}</h2>
           </div>

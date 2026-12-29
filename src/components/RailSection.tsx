@@ -213,7 +213,7 @@ export function RailSection({ items, onSelectProduct }: Props) {
             <dl className="rail-specs-desktop">
               <dt>برند</dt>
               <dd>
-                <bdi dir="ltr">{active.brand}</bdi>
+                <bdi dir="ltr" className="ltr-nowrap">{active.brand}</bdi>
               </dd>
               <dt>جنس</dt>
               <dd>{active.material}</dd>
@@ -227,7 +227,7 @@ export function RailSection({ items, onSelectProduct }: Props) {
               <span className="rail-price">{formatToman(active.price)}</span>
               <span className="sample-tag">قیمت نمونه</span>
               <span className="brand-chip">
-                <bdi dir="ltr">{active.brand}</bdi>
+                <bdi dir="ltr" className="ltr-nowrap">{active.brand}</bdi>
               </span>
               <button
                 type="button"

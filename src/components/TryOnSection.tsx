@@ -14,9 +14,9 @@ function clamp(v: number, min: number, max: number) {
 export function TryOnSection({ items, onSelectProduct }: Props) {
   const sectionRef = useRef<HTMLElement>(null)
   const [activeIdx, setActiveIdx] = useState(0)
-  const [prevSrc, setPrevSrc] = useState<string>(items[0].wearImage ?? items[0].image)
-  const [useMatch, setUseMatch] = useState(false)
+  const [outgoingSrc, setOutgoingSrc] = useState<string | null>(null)
   const lastSrcRef = useRef<string>(items[0].wearImage ?? items[0].image)
+  const clearTimerRef = useRef<number>(0)
 
   useEffect(() => {
     let raf = 0
@@ -44,20 +44,24 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
   }, [items.length])
 
   const active = items[activeIdx]
-  const currentSrc =
-    useMatch && active.wearMatchImage ? active.wearMatchImage : (active.wearImage ?? active.image)
+  const currentSrc = active.wearImage ?? active.image
 
+  // Clean wipe: clip outgoing layer away top-to-bottom AND unmount it after 390ms
+  // so ONLY ONE image remains at rest (never leaves an old outfit peeking behind!).
   useEffect(() => {
     if (currentSrc !== lastSrcRef.current) {
-      setPrevSrc(lastSrcRef.current)
+      setOutgoingSrc(lastSrcRef.current)
       lastSrcRef.current = currentSrc
+      window.clearTimeout(clearTimerRef.current)
+      clearTimerRef.current = window.setTimeout(() => {
+        setOutgoingSrc(null)
+      }, 390)
     }
   }, [currentSrc])
 
-  // Reset match toggle when switching to an item without a match variant
   useEffect(() => {
-    if (!active.wearMatchImage && useMatch) setUseMatch(false)
-  }, [active.wearMatchImage, useMatch])
+    return () => window.clearTimeout(clearTimerRef.current)
+  }, [])
 
   const scrollToIndex = useCallback(
     (idx: number) => {
@@ -81,10 +85,10 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
         <div className="tryon-header">
           <div className="tryon-eyebrow">پرو زنده</div>
           <h2 className="tryon-headline">
-            یک مدل کودک، <span>هشت لباس.</span>
+            پرو زنده، <span>هشت لباس.</span>
           </h2>
           <p className="tryon-sub">
-            با اسکرول یا انتخاب هر ردیف، لباس بعدی از رگال روی مانکن کودک پرو می‌شود تا تن‌خور واقعی را ببینید.
+            با اسکرول یا انتخاب هر ردیف، لباس بعدی از رگال روی مدل کودک پرو می‌شود تا تن‌خور واقعی را ببینید.
           </p>
         </div>
 
@@ -101,22 +105,24 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
           )}
 
           <div className="mannequin-box">
-            <div className="mannequin-shadow" aria-hidden="true" />
-            <img
-              className="mannequin-img"
-              src={prevSrc}
-              alt=""
-              aria-hidden="true"
-              width={720}
-              height={960}
-              loading="eager"
-              decoding="sync"
-            />
+            {outgoingSrc && outgoingSrc !== currentSrc && (
+              <img
+                key={`out-${outgoingSrc}`}
+                className="mannequin-img mannequin-img-out"
+                src={outgoingSrc}
+                alt=""
+                aria-hidden="true"
+                width={720}
+                height={960}
+                loading="eager"
+                decoding="sync"
+              />
+            )}
             <img
               key={currentSrc}
-              className="mannequin-img mannequin-img-wipe"
+              className={`mannequin-img ${outgoingSrc ? 'mannequin-img-in' : ''}`}
               src={currentSrc}
-              alt={`پرو ${active.title} روی مانکن کودک`}
+              alt={`پرو ${active.title} روی مدل کودک`}
               width={720}
               height={960}
               loading="eager"
@@ -133,17 +139,6 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
               loading="eager"
               decoding="async"
             />
-          )}
-
-          {active.wearMatchImage && (
-            <button
-              type="button"
-              className={`tryon-match-toggle ${useMatch ? 'is-active' : ''}`}
-              onClick={() => setUseMatch((v) => !v)}
-              aria-pressed={useMatch}
-            >
-              <span>{useMatch ? '✓ ست با بیلرسوت جین' : '+ پرو ست با بیلرسوت جین'}</span>
-            </button>
           )}
         </div>
 
@@ -173,7 +168,7 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
             <div className="tryon-submeta">
               <span>{active.colorLabel}</span>
               <span>·</span>
-              <bdi dir="ltr">{active.brand}</bdi>
+              <bdi dir="ltr" className="ltr-nowrap">{active.brand}</bdi>
             </div>
           </div>
 

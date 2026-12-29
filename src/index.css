@@ -58,6 +58,13 @@ img {
   max-width: 100%;
 }
 
+.ltr-nowrap {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
 /* ===== FIXED MINIMAL HEADER (Hale-inspired) ===== */
 .site-header {
   position: fixed;
@@ -68,12 +75,11 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(14px + var(--safe-top)) 18px 10px;
-  pointer-events: none;
-}
-
-.site-header > * {
-  pointer-events: auto;
+  padding: calc(10px + var(--safe-top)) 16px 10px;
+  background: rgba(235, 231, 224, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(21, 20, 18, 0.06);
 }
 
 .header-brand {
@@ -167,13 +173,13 @@ img {
   position: sticky;
   top: 0;
   height: 100svh;
-  min-height: 600px;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(54px + var(--safe-top)) 18px calc(14px + var(--safe-bottom));
+  padding: calc(62px + var(--safe-top)) 18px calc(14px + var(--safe-bottom));
 }
 
 .rail-grid {
@@ -200,8 +206,8 @@ img {
 
 /* Matte dark metal angled rail bar — pivoted directly at front hook so EVERY hook sits on the rail */
 :root {
-  --rail-w: min(86vw, 45svh, 365px);
-  --rail-top: clamp(10px, 3.2svh, 34px);
+  --rail-w: min(86vw, 47dvh, 372px);
+  --rail-top: clamp(8px, 2.8dvh, 30px);
 }
 
 .rail-bar {
@@ -388,13 +394,13 @@ img {
   position: sticky;
   top: 0;
   height: 100svh;
-  min-height: 600px;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(58px + var(--safe-top)) 18px calc(16px + var(--safe-bottom));
+  padding: calc(62px + var(--safe-top)) 18px calc(14px + var(--safe-bottom));
 }
 
 .tryon-header {
@@ -444,12 +450,13 @@ img {
 
 /* Faint flanking ghost garments (just like Hale!) */
 .tryon-ghost {
+  display: none;
   position: absolute;
   top: 48%;
-  width: min(24vw, 130px);
-  max-height: 36%;
+  width: 210px;
+  max-height: 40%;
   object-fit: contain;
-  opacity: 0.18;
+  opacity: 0.2;
   pointer-events: none;
   transition: opacity 320ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -468,9 +475,10 @@ img {
 .mannequin-box {
   position: relative;
   z-index: 5;
-  height: min(56svh, 460px);
+  height: min(56dvh, 470px);
   aspect-ratio: 720 / 960;
-  max-width: 72vw;
+  max-width: 82vw;
+  overflow: hidden;
 }
 
 .mannequin-shadow {
@@ -495,17 +503,31 @@ img {
   pointer-events: none;
 }
 
-.mannequin-img-wipe {
+.mannequin-img-in {
   z-index: 3;
-  animation: wipeDown 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: wipeInDown 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes wipeDown {
+.mannequin-img-out {
+  z-index: 2;
+  animation: wipeOutDown 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes wipeInDown {
   from {
     clip-path: inset(0 0 100% 0);
   }
   to {
     clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes wipeOutDown {
+  from {
+    clip-path: inset(0% 0 0 0);
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
   }
 }
 
@@ -613,7 +635,8 @@ img {
 
 /* ===== SECTION 3: ACCESSORIES (bello-09 & bello-10) ===== */
 .acc-section {
-  padding: 72px 18px 64px;
+  padding: 56px 18px 52px;
+  scroll-margin-top: 64px;
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
@@ -647,23 +670,32 @@ img {
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 22px 20px 20px;
+  padding: 20px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow: hidden;
 }
 
 .acc-img-wrap {
-  height: 220px;
-  display: grid;
-  place-items: center;
+  position: relative;
+  height: 210px;
+  width: 100%;
+  flex: 0 0 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 8px;
+  overflow: hidden;
 }
 
 .acc-img-wrap img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
   max-height: 100%;
-  max-width: 85%;
   object-fit: contain;
+  display: block;
 }
 
 .acc-card-title {
@@ -690,7 +722,8 @@ img {
 
 /* ===== SECTION 4: STUDIO / CLOSING (Hale numbered rules) ===== */
 .studio-section {
-  padding: 64px 18px calc(68px + var(--safe-bottom));
+  padding: 36px 18px calc(56px + var(--safe-bottom));
+  scroll-margin-top: 64px;
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
@@ -701,8 +734,13 @@ img {
 }
 
 .pillar-row {
-  padding: 24px 0;
+  padding: 22px 0;
   border-top: 1px solid var(--line);
+}
+
+.pillar-row:first-child {
+  border-top: 0;
+  padding-top: 8px;
 }
 
 .pillar-row:last-child {
@@ -1203,6 +1241,7 @@ img {
   }
 
   .tryon-ghost {
+    display: block;
     width: 210px;
   }
 
@@ -1304,11 +1343,11 @@ img {
 
 @media (max-height: 680px) {
   :root {
-    --rail-w: min(74vw, 41svh, 280px);
-    --rail-top: 8px;
+    --rail-w: min(76vw, 42dvh, 288px);
+    --rail-top: 6px;
   }
   .mannequin-box {
-    height: min(45svh, 310px);
+    height: min(47dvh, 320px);
   }
 }
 

@@ -76,7 +76,7 @@ export function App() {
                   </div>
                   <div>
                     <div className="eyebrow-index">
-                      <bdi dir="ltr">{item.brand}</bdi>
+                      <bdi dir="ltr" className="ltr-nowrap">{item.brand}</bdi>
                     </div>
                     <h3 className="acc-card-title">{item.title}</h3>
                     <p className="acc-card-sub">{item.subtitle}</p>
@@ -109,8 +109,8 @@ export function App() {
                 <h3 className="pillar-title">برندهای اورجینال کودک</h3>
                 <p className="pillar-body">
                   گزیده‌ای از لباس‌های اورجینال کودک و نوزاد از برندهای{' '}
-                  <bdi dir="ltr">U.S. Polo Assn.</bdi>، <bdi dir="ltr">H&amp;M</bdi>،{' '}
-                  <bdi dir="ltr">Zara</bdi> و <bdi dir="ltr">Benetton</bdi>.
+                  <bdi dir="ltr" className="ltr-nowrap">U.S. Polo Assn.</bdi>، <bdi dir="ltr" className="ltr-nowrap">H&amp;M</bdi>،{' '}
+                  <bdi dir="ltr" className="ltr-nowrap">Zara</bdi> و <bdi dir="ltr" className="ltr-nowrap">Benetton</bdi>.
                 </p>
               </div>
               <div className="pillar-row">
@@ -137,7 +137,7 @@ export function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  سفارش در واتساپ (<bdi dir="ltr">{BRAND.phone}</bdi>)
+                  سفارش در واتساپ (<bdi dir="ltr" className="ltr-nowrap">{BRAND.phone}</bdi>)
                 </a>
                 <a
                   className="pill-btn pill-btn-outline"
@@ -145,7 +145,7 @@ export function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  تلگرام <bdi dir="ltr">{BRAND.telegramHandle}</bdi>
+                  تلگرام <bdi dir="ltr" className="ltr-nowrap">{BRAND.telegramHandle}</bdi>
                 </a>
                 <a
                   className="pill-btn pill-btn-outline"
@@ -153,13 +153,13 @@ export function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  اینستاگرام <bdi dir="ltr">{BRAND.handle}</bdi>
+                  اینستاگرام <bdi dir="ltr" className="ltr-nowrap">{BRAND.handle}</bdi>
                 </a>
               </div>
 
               <div className="studio-foot-note">
                 <span>{BRAND.nameFa} — ده قطعه برگزیده رگال</span>
-                <bdi dir="ltr">{BRAND.handle}</bdi>
+                <bdi dir="ltr" className="ltr-nowrap">{BRAND.handle}</bdi>
               </div>
             </div>
           </div>
