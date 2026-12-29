@@ -85,7 +85,7 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
         <div className="tryon-header">
           <div className="tryon-eyebrow">پرو زنده</div>
           <h2 className="tryon-headline">
-            هشت لباس، <span>روی تن کودک.</span>
+            پرو کنید
           </h2>
           <p className="tryon-sub">
             با اسکرول یا انتخاب هر ردیف، لباس بعدی از رگال روی مدل کودک پرو می‌شود تا تن‌خور واقعی را ببینید.
