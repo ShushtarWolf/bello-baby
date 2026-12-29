@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatCounter, formatToman, toFaDigits } from '../lib/format'
 import type { Product } from '../types'
+import { TiltToggle } from './TiltToggle'
+import { registerTiltStage, wakeTiltLoop } from '../lib/tiltMotion'
+import { subscribeTilt, tiltIsOn } from '../lib/tilt'
 
 type Props = {
   items: Product[]
@@ -76,6 +79,60 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
     [items.length],
   )
 
+  // Phone tilt: the child drifts and sways slightly; the floor shadow and backdrop move less, for depth.
+  const boxRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    let x = 0
+    let v = 0
+    let written = ''
+    const apply = (on: boolean) => {
+      box.classList.toggle('tilt-layers', on)
+    }
+    apply(tiltIsOn())
+    const unsub = subscribeTilt(() => {
+      apply(tiltIsOn())
+      wakeTiltLoop()
+    })
+    const unregister = registerTiltStage(box, (tilt, dt, active) => {
+      const drive = active ? tilt : 0
+      // Soft, slightly lagging follow with a little spring.
+      const steps = 2
+      const h = dt / steps
+      for (let k = 0; k < steps; k++) {
+        const acc = 30 * (drive - x) - 9 * v
+        v += acc * h
+        x += v * h
+      }
+      x = Math.max(-1, Math.min(1, x))
+      const moving = Math.abs(x) > 0.002 || Math.abs(v) > 0.004
+      if (!active && !moving) {
+        if (written !== '') {
+          written = ''
+          box.style.removeProperty('--tilt-fg-x')
+          box.style.removeProperty('--tilt-fg-r')
+          box.style.removeProperty('--tilt-bg-x')
+        }
+        return false
+      }
+      const w = box.clientWidth || 200
+      const amp = Math.min(9, w * 0.03)
+      const key = x.toFixed(3)
+      if (key !== written) {
+        written = key
+        box.style.setProperty('--tilt-fg-x', (x * amp).toFixed(2) + 'px')
+        box.style.setProperty('--tilt-fg-r', (x * 0.7).toFixed(3) + 'deg')
+        box.style.setProperty('--tilt-bg-x', (-x * amp * 0.45).toFixed(2) + 'px')
+      }
+      return moving
+    })
+    return () => {
+      unsub()
+      unregister()
+    }
+  }, [])
+
   const prevProduct = activeIdx > 0 ? items[activeIdx - 1] : null
   const nextProduct = activeIdx < items.length - 1 ? items[activeIdx + 1] : null
 
@@ -104,30 +161,44 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
             />
           )}
 
-          <div className="mannequin-box">
+          <div className="mannequin-box" ref={boxRef}>
             {outgoingSrc && outgoingSrc !== currentSrc && (
-              <img
+              <div
                 key={`out-${outgoingSrc}`}
                 className="mannequin-img mannequin-img-out"
-                src={outgoingSrc}
-                alt=""
                 aria-hidden="true"
+              >
+                <img
+                  className="tilt-layer mannequin-base"
+                  src={outgoingSrc}
+                  alt=""
+                  width={420}
+                  height={886}
+                  loading="eager"
+                  decoding="sync"
+                />
+                <img className="tilt-layer tilt-bg" src={outgoingSrc.replace('wear-v4/', 'wear-tilt/').replace('.webp', '-bg.webp')} alt="" aria-hidden="true" width={420} height={886} loading="eager" decoding="async" />
+                <img className="tilt-layer tilt-fg" src={outgoingSrc.replace('wear-v4/', 'wear-tilt/').replace('.webp', '-fg.webp')} alt="" aria-hidden="true" width={420} height={886} loading="eager" decoding="async" />
+              </div>
+            )}
+            <div
+              key={currentSrc}
+              className={`mannequin-img ${outgoingSrc ? 'mannequin-img-in' : ''}`}
+              role="img"
+              aria-label={`پرو ${active.title} روی مدل کودک`}
+            >
+              <img
+                className="tilt-layer mannequin-base"
+                src={currentSrc}
+                alt=""
                 width={420}
                 height={886}
                 loading="eager"
                 decoding="sync"
               />
-            )}
-            <img
-              key={currentSrc}
-              className={`mannequin-img ${outgoingSrc ? 'mannequin-img-in' : ''}`}
-              src={currentSrc}
-              alt={`پرو ${active.title} روی مدل کودک`}
-              width={420}
-              height={886}
-              loading="eager"
-              decoding="sync"
-            />
+              <img className="tilt-layer tilt-bg" src={currentSrc.replace('wear-v4/', 'wear-tilt/').replace('.webp', '-bg.webp')} alt="" aria-hidden="true" width={420} height={886} loading="eager" decoding="async" />
+                <img className="tilt-layer tilt-fg" src={currentSrc.replace('wear-v4/', 'wear-tilt/').replace('.webp', '-fg.webp')} alt="" aria-hidden="true" width={420} height={886} loading="eager" decoding="async" />
+            </div>
           </div>
 
           {nextProduct && (
@@ -141,6 +212,8 @@ export function TryOnSection({ items, onSelectProduct }: Props) {
             />
           )}
         </div>
+
+        <TiltToggle place="tryon" />
 
         {/* Desktop clickable 01..08 list (Hale-style) */}
         <div className="tryon-index-list" aria-label="انتخاب لباس برای پرو">

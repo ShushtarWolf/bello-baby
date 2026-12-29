@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
 import { formatCounter, formatToman } from '../lib/format'
 import type { Product } from '../types'
+import { TiltToggle } from './TiltToggle'
+import { registerTiltStage, wakeTiltLoop } from '../lib/tiltMotion'
+import { subscribeTilt } from '../lib/tilt'
 
 type Props = {
   items: Product[]
@@ -82,6 +85,71 @@ export function RailSection({ items, onSelectProduct }: Props) {
     [items.length],
   )
 
+  // Phone-tilt pendulums: each garment swings around its hook with its own stiffness and lag.
+  const stageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const pieces = Array.from(stage.querySelectorAll<HTMLElement>('.rail-piece'))
+    const tilts = pieces.map((el) => el.querySelector<HTMLElement>('.rail-piece-tilt'))
+    const n = pieces.length
+    const angle = new Array<number>(n).fill(0)
+    const vel = new Array<number>(n).fill(0)
+    const lag = new Array<number>(n).fill(0)
+    const slope = Math.tan((8.2 * Math.PI) / 180)
+    const lastWritten = new Array<string>(n).fill('')
+    const unsub = subscribeTilt(() => wakeTiltLoop())
+    const unregister = registerTiltStage(stage, (tilt, dt, active) => {
+      let moving = false
+      const drive = active ? tilt : 0
+      for (let i = 0; i < n; i++) {
+        const piece = pieces[i]
+        const inner = tilts[i]
+        if (!inner) continue
+        // Slightly different response per garment so they don't move as one block.
+        const stiffness = 26 + ((i * 7) % 5) * 5.5
+        const damping = 4.2 + ((i * 3) % 4) * 0.7
+        const tau = 0.05 + ((i * 5) % 6) * 0.035
+        lag[i] += (drive - lag[i]) * (1 - Math.exp(-dt / tau))
+        // Depth: the front garment (largest on screen) swings a touch more than those behind.
+        const w = piece.offsetWidth || 1
+        const depth = Math.min(1.15, Math.max(0.55, piece.getBoundingClientRect().width / w))
+        const target = -lag[i] * 7.5 * depth
+        const steps = 2
+        const h = dt / steps
+        for (let k = 0; k < steps; k++) {
+          const acc = stiffness * (target - angle[i]) - damping * vel[i]
+          vel[i] += acc * h
+          angle[i] += vel[i] * h
+        }
+        angle[i] = Math.max(-8, Math.min(8, angle[i]))
+        if (Math.abs(angle[i]) > 0.01 || Math.abs(vel[i]) > 0.02 || Math.abs(lag[i]) > 0.002) moving = true
+        // Depth parallax slides along the rail, so every hook stays on the rail line.
+        const front = piece.classList.contains('is-front')
+        const shift = active ? drive * (front ? 5 : -3.5) * (isDesktop ? 1.3 : 1) : 0
+        const settled = !active && Math.abs(angle[i]) < 0.01 && Math.abs(vel[i]) < 0.02
+        const key = settled && Math.abs(shift) < 0.05 ? '' : angle[i].toFixed(2) + '|' + shift.toFixed(2)
+        if (key !== lastWritten[i]) {
+          lastWritten[i] = key
+          if (key === '') {
+            inner.style.transform = ''
+            piece.style.removeProperty('--tilt-x')
+            piece.style.removeProperty('--tilt-y')
+          } else {
+            inner.style.transform = 'rotate(' + angle[i].toFixed(2) + 'deg)'
+            piece.style.setProperty('--tilt-x', shift.toFixed(2) + 'px')
+            piece.style.setProperty('--tilt-y', (shift * slope).toFixed(2) + 'px')
+          }
+        }
+      }
+      return moving
+    })
+    return () => {
+      unsub()
+      unregister()
+    }
+  }, [items.length, isDesktop])
+
   const activeIdx = clamp(Math.round(progress), 0, items.length - 1)
   const active = items[activeIdx]
 
@@ -120,6 +188,7 @@ export function RailSection({ items, onSelectProduct }: Props) {
           {/* Angled rail + hanging garments (Safari-safe 2D composited transforms, zero drop-shadow filter, zero lazy load) */}
           <div
             className="rail-stage"
+            ref={stageRef}
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
@@ -164,7 +233,7 @@ export function RailSection({ items, onSelectProduct }: Props) {
                   key={product.id}
                   className={`rail-piece ${isFront ? 'is-front' : ''}`}
                   style={{
-                    transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}) skewY(${skewY.toFixed(2)}deg)`,
+                    transform: `translate3d(var(--tilt-x, 0px), var(--tilt-y, 0px), 0) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}) skewY(${skewY.toFixed(2)}deg)`,
                     opacity: Number(opacity.toFixed(3)),
                     zIndex,
                   }}
@@ -179,6 +248,7 @@ export function RailSection({ items, onSelectProduct }: Props) {
                     }
                   }}
                 >
+                  <div className="rail-piece-tilt">
                   <div
                     className="rail-piece-sway"
                     style={{ transform: `rotate(${localSway.toFixed(2)}deg)` }}
@@ -193,6 +263,7 @@ export function RailSection({ items, onSelectProduct }: Props) {
                       decoding="sync"
                       draggable={false}
                     />
+                  </div>
                   </div>
                 </div>
               )
@@ -240,6 +311,8 @@ export function RailSection({ items, onSelectProduct }: Props) {
             </div>
           </div>
         </div>
+
+        <TiltToggle place="rail" />
 
         {/* Bottom Rail Navigation Bar (Hale-style) */}
         <div className="rail-controls">

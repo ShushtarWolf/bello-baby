@@ -1404,3 +1404,103 @@ img {
     --rail-top: max(8px, calc((100% - var(--rail-w) * 1.08) * 0.5));
   }
 }
+
+/* ===== Phone-tilt motion (tilt branch) ===== */
+.rail-piece-tilt {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 3.2%;
+}
+
+.tilt-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.tilt-bg,
+.tilt-fg {
+  visibility: hidden;
+}
+
+.mannequin-box.tilt-layers .mannequin-base {
+  visibility: hidden;
+}
+
+.mannequin-box.tilt-layers .tilt-bg,
+.mannequin-box.tilt-layers .tilt-fg {
+  visibility: visible;
+}
+
+.tilt-bg {
+  transform: translate3d(var(--tilt-bg-x, 0px), 0, 0) scale(1.05);
+  transform-origin: 50% 100%;
+}
+
+.tilt-fg {
+  transform: translate3d(var(--tilt-fg-x, 0px), 0, 0) rotate(var(--tilt-fg-r, 0deg));
+  transform-origin: 50% 97%;
+}
+
+.tilt-toggle {
+  position: absolute;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(235, 231, 224, 0.82);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tilt-toggle-rail {
+  left: 14px;
+  top: calc(70px + var(--safe-top));
+}
+
+.tilt-toggle-tryon {
+  left: 14px;
+  bottom: 196px;
+}
+
+.tilt-toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.tilt-toggle.is-on {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.tilt-toggle.is-on .tilt-toggle-dot {
+  opacity: 1;
+  background: #3f7d4e;
+}
+
+@media (pointer: coarse) {
+  .tilt-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .tilt-toggle {
+    display: none;
+  }
+}
